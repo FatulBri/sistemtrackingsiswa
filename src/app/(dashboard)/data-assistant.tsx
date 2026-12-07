@@ -17,12 +17,13 @@ type ChatMessage = {
 const welcome: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  text: "Pilih topik yang ingin Anda lihat.",
+  text: "Ketik pertanyaan tentang sistem atau pilih topik di bawah.",
   suggestions: Object.keys(assistantMenu),
 };
 
 export default function DataAssistant() {
   const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([welcome]);
   const messageId = useRef(0);
@@ -59,6 +60,7 @@ export default function DataAssistant() {
           role: "assistant",
           text: result.message,
           items: result.items,
+          suggestions: result.suggestions,
         },
       ]);
     } catch (error) {
@@ -122,6 +124,15 @@ export default function DataAssistant() {
           </div>
 
           {messages.length > 1 && <button disabled={loading} onClick={() => setMessages([welcome])} className="border-t border-slate-200 p-3 text-sm font-semibold text-emerald-800 disabled:opacity-50">Kembali ke pilihan topik</button>}
+          <form className="flex gap-2 border-t border-slate-200 p-3" onSubmit={(event) => {
+            event.preventDefault();
+            if (!draft.trim() || loading) return;
+            void ask(draft);
+            setDraft("");
+          }}>
+            <input aria-label="Pertanyaan tentang sistem" placeholder="Ketik pertanyaan tentang sistem..." maxLength={240} value={draft} onChange={(event) => setDraft(event.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <button disabled={loading || !draft.trim()} className="rounded-lg bg-[#087c68] px-3 text-sm font-semibold text-white disabled:opacity-50">Kirim</button>
+          </form>
         </section>
       )}
       <button

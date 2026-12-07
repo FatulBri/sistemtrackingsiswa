@@ -23,7 +23,7 @@ Aplikasi administrasi peserta didik berbasis Next.js App Router, PostgreSQL, Pri
 
 ## Asisten chat data
 
-Buka **Tanya Data** di dashboard, pilih topik, lalu pilih pertanyaan. Asisten menampilkan panduan aplikasi, jumlah pendaftaran, atau ringkasan perekomendasi.
+Buka **Tanya Data** di dashboard, lalu ketik pertanyaan tentang sistem atau gunakan tombol topik dan pertanyaan. Asisten menampilkan panduan aplikasi, jumlah pendaftaran, atau ringkasan perekomendasi.
 
 ## Persyaratan
 
