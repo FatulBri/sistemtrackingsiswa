@@ -13,7 +13,7 @@ Aplikasi administrasi peserta didik berbasis Next.js App Router, PostgreSQL, Pri
 - Ranking perekomendasi
 - Status pendaftaran dan riwayat status
 - Export Excel
-- Asisten chat pencarian data berbasis bahasa alami sederhana
+- Asisten chat pencarian data dengan pilihan topik dan pertanyaan
 - Filter tahun ajaran dan status pendaftaran
 - Impor Excel peserta dengan pratinjau dan deteksi duplikasi
 - Student and parent/guardian profile fields for Dapodik preparation
@@ -23,9 +23,7 @@ Aplikasi administrasi peserta didik berbasis Next.js App Router, PostgreSQL, Pri
 
 ## Asisten chat data
 
-Tombol **Tanya Data** tersedia di dashboard setelah login. Asisten dapat mencari peserta, menghitung pendaftar, dan melihat ranking melalui query Prisma terstruktur; chat tidak menerima atau menjalankan SQL bebas. FAQ tentang PKBM dan penggunaan aplikasi dijawab secara lokal.
-
-Pertanyaan umum yang tidak terkait data sekolah dapat dijawab Google Gemini. Hanya pertanyaan yang diketik pengguna yang dikirim ke Gemini; riwayat chat dan hasil database tidak ikut dikirim. Jangan masukkan nama, nomor identitas, kontak, atau informasi pribadi ke pertanyaan umum. Jawaban tentang biaya, syarat, alamat, dan kebijakan resmi sekolah tetap harus dikonfirmasi kepada pengelola. Tanpa `GEMINI_API_KEY`, fitur data dan FAQ lokal tetap tersedia, tetapi jawaban umum AI tidak aktif.
+Buka **Tanya Data** di dashboard, pilih topik, lalu pilih pertanyaan. Asisten menampilkan panduan aplikasi, jumlah pendaftaran, atau ringkasan perekomendasi.
 
 ## Persyaratan
 
@@ -35,7 +33,7 @@ Pertanyaan umum yang tidak terkait data sekolah dapat dijawab Google Gemini. Han
 ## Konfigurasi lokal
 
 1. Salin `.env.example` menjadi `.env`.
-2. Isi `DATABASE_URL` dan `AUTH_SECRET`. Buat secret unik minimal 32 byte, misalnya dengan `openssl rand -base64 32`; jangan gunakan nilai contoh atau membagikan secret. Untuk jawaban umum AI, tambahkan `GEMINI_API_KEY` dari Google AI Studio. `GEMINI_MODEL` opsional dan default-nya `gemini-3.1-flash-lite`.
+2. Isi `DATABASE_URL` dan `AUTH_SECRET`. Buat secret unik minimal 32 byte, misalnya dengan `openssl rand -base64 32`; jangan gunakan nilai contoh atau membagikan secret.
 3. Jalankan:
 
 ```bash
@@ -60,7 +58,7 @@ The Dapodik workbook is a preparation aid for manual entry, not a verified offic
 ## Deployment Vercel
 
 1. Buat database PostgreSQL pada Neon atau Supabase.
-2. Tambahkan `DATABASE_URL` dan `AUTH_SECRET` yang unik (minimal 32 byte acak) pada Environment Variables Vercel. Tambahkan `GEMINI_API_KEY` secara opsional untuk jawaban umum AI dan `GEMINI_MODEL` bila ingin mengganti model. Jangan gunakan secret lokal atau membagikannya.
+2. Tambahkan `DATABASE_URL` dan `AUTH_SECRET` yang unik (minimal 32 byte acak) pada Environment Variables Vercel. Jangan gunakan secret lokal atau membagikannya.
 3. Build command:
 
 ```bash

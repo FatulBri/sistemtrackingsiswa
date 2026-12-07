@@ -1,7 +1,9 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
-import { Bot, LoaderCircle, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bot, LoaderCircle, MessageCircle, Sparkles, X } from "lucide-react";
+
+import { assistantMenu } from "@/lib/assistant-menu";
 
 type ChatItem = { title: string; detail: string };
 type ChatMessage = {
@@ -15,20 +17,15 @@ type ChatMessage = {
 const welcome: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  text: "Halo! Saya asisten PKBM BINTANG. Saya bisa membantu pertanyaan umum, panduan aplikasi, dan ringkasan data sekolah.",
-  suggestions: [
-    "Jelaskan fotosintesis dengan sederhana",
-    "Apa perbedaan Paket A, B, dan C?",
-    "Bagaimana cara mencatat pendaftaran?",
-    "Berapa pendaftar tahun ini?",
-  ],
+  text: "Pilih topik yang ingin Anda lihat.",
+  suggestions: Object.keys(assistantMenu),
 };
 
 export default function DataAssistant() {
   const [open, setOpen] = useState(false);
-  const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([welcome]);
+  const messageId = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,8 +35,13 @@ export default function DataAssistant() {
   async function ask(question: string) {
     const text = question.trim();
     if (!text || loading) return;
-    setInput("");
-    setMessages((current) => [...current, { id: crypto.randomUUID(), role: "user", text }]);
+
+    const id = ++messageId.current;
+    setMessages((current) => [...current, { id: "user-" + id, role: "user", text }]);
+    if (Object.hasOwn(assistantMenu, text)) {
+      setMessages((current) => [...current, { id: String(id), role: "assistant", text: "Pilih pertanyaan tentang " + text.toLowerCase() + ".", suggestions: assistantMenu[text] }]);
+      return;
+    }
     setLoading(true);
     try {
       const response = await fetch("/api/assistant", {
@@ -53,26 +55,20 @@ export default function DataAssistant() {
       setMessages((current) => [
         ...current,
         {
-          id: crypto.randomUUID(),
+          id: String(id),
           role: "assistant",
           text: result.message,
           items: result.items,
-          suggestions: result.suggestions,
         },
       ]);
     } catch (error) {
       setMessages((current) => [
         ...current,
-        { id: crypto.randomUUID(), role: "assistant", text: error instanceof Error ? error.message : "Terjadi kesalahan saat mencari data." },
+        { id: String(id), role: "assistant", text: error instanceof Error ? error.message : "Terjadi kesalahan saat mencari data." },
       ]);
     } finally {
       setLoading(false);
     }
-  }
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void ask(input);
   }
 
   return (
@@ -84,16 +80,13 @@ export default function DataAssistant() {
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15"><Bot size={21} /></span>
               <div>
                 <p className="text-sm font-bold">Asisten PKBM BINTANG</p>
-                <p className="mt-0.5 flex items-center text-[11px] text-green-100"><span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-emerald-300" />Data sekolah lokal · Tanya umum AI</p>
+                <p className="mt-0.5 flex items-center text-[11px] text-green-100"><span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-emerald-300" />Panduan dan data sekolah</p>
               </div>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Tutup chat" className="rounded-lg p-2 text-green-100 transition hover:bg-white/10 hover:text-white"><X size={18} /></button>
           </header>
 
-          <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto bg-[#f5f9f7] p-4">
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-5 text-amber-900">
-              Pencarian data sekolah diproses lokal. Saat Gemini diaktifkan, hanya pertanyaan umum yang dikirim; database dan riwayat tidak ikut terkirim. Hindari informasi pribadi.
-            </div>
+          <div role="log" aria-label="Percakapan asisten" ref={listRef} className="flex-1 space-y-4 overflow-y-auto bg-[#f5f9f7] p-4">
             {messages.map((message) => (
               <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div className={`max-w-[88%] rounded-2xl px-3.5 py-3 text-[13px] leading-5 ${
@@ -113,7 +106,7 @@ export default function DataAssistant() {
                       ))}
                     </div>
                   )}
-                  {message.suggestions && (
+                  {message === messages[messages.length - 1] && message.suggestions && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {message.suggestions.map((suggestion) => (
                         <button key={suggestion} disabled={loading} onClick={() => void ask(suggestion)} className="rounded-full border border-green-100 bg-green-50 px-2.5 py-1.5 text-left text-[10px] font-semibold leading-4 text-[#346640] transition hover:bg-green-100 disabled:opacity-50">
@@ -128,10 +121,7 @@ export default function DataAssistant() {
             {loading && <div className="flex items-center gap-2 text-xs text-slate-500"><LoaderCircle size={15} className="animate-spin" />Sedang menyiapkan jawaban...</div>}
           </div>
 
-          <form onSubmit={submit} className="flex items-center gap-2 border-t border-slate-200 bg-white p-3">
-            <input aria-label="Pertanyaan untuk asisten" value={input} onChange={(event) => setInput(event.target.value)} maxLength={240} placeholder="Tanyakan sesuatu..." className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
-            <button disabled={loading || input.trim().length < 2} aria-label="Kirim pertanyaan" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#087c68] text-white transition hover:bg-[#10935d] disabled:cursor-not-allowed disabled:opacity-40"><Send size={17} /></button>
-          </form>
+          {messages.length > 1 && <button disabled={loading} onClick={() => setMessages([welcome])} className="border-t border-slate-200 p-3 text-sm font-semibold text-emerald-800 disabled:opacity-50">Kembali ke pilihan topik</button>}
         </section>
       )}
       <button
