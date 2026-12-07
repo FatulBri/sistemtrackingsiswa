@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f6f8f3;
+  --brand-forest: #184f36;
+  --brand-leaf: #347c47;
+  --brand-gold: #ffe367;
+  --foreground: #182f29;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #087c68;
+}
+
+input:focus-visible:not(.outline-none),
+select:focus-visible:not(.outline-none),
+textarea:focus-visible:not(.outline-none) {
+  outline: 2px solid rgba(8, 124, 104, 0.25);
+  outline-offset: 1px;
+}
+
+::selection {
+  background: #fde68a;
+  color: #087c68;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.surface-enter {
+  animation: enter 420ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+@layer components {
+  .page-title {
+    @apply text-[26px] leading-tight font-semibold tracking-tight sm:text-[30px];
+  }
+  .action-primary, .action-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors;
+  }
+  .action-primary {
+    @apply bg-[var(--brand-leaf)] text-white hover:bg-[var(--brand-forest)];
+  }
+  .action-secondary {
+    @apply border border-[#cedbd1] bg-white text-[#29523e] hover:bg-[#ecf3ea];
+  }
+  .panel, .metric {
+    @apply rounded-2xl border border-[#dce4dc] bg-white shadow-[0_2px_5px_rgba(36,59,40,.035)];
+  }
+  .panel {
+    @apply p-5 sm:p-6;
+  }
+  .panel h2 {
+    @apply text-lg leading-snug font-semibold tracking-tight;
+  }
+  .metric-grid {
+    @apply grid grid-cols-2 gap-3 lg:grid-cols-5;
+  }
+  .metric {
+    @apply min-w-0 p-4 xl:p-5;
+  }
+  .metric-featured {
+    @apply col-span-2 border-[#d6c66f] bg-[#fffbed] lg:col-span-1;
+  }
+  .brand-banner {
+    @apply relative isolate overflow-hidden rounded-2xl border border-[#255b39] px-5 py-5 text-white sm:px-7 sm:py-6;
+    background: linear-gradient(105deg, var(--brand-forest), #29683f 72%, #40874e);
+  }
+  .brand-banner::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 50%;
+    pointer-events: none;
+    background: repeating-radial-gradient(ellipse at 104% -30%, transparent 0 22px, rgb(255 227 103 / .09) 23px 24px, transparent 25px 42px);
+  }
+  .banner-primary, .banner-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors;
+  }
+  .banner-primary {
+    @apply bg-[var(--brand-gold)] text-[#283c20] hover:bg-[#fff099];
+  }
+  .banner-secondary {
+    @apply border border-white/60 bg-[#235a3a] text-white hover:bg-[#194c30];
+  }
+  .account-label {
+    @apply grid gap-1.5 text-sm font-semibold;
+  }
+  .account-input {
+    @apply min-h-11 w-full rounded-lg border border-[#bfcfc2] bg-white px-3 py-2 text-sm font-normal;
+  }
+  .login-page {
+    @apply grid min-h-dvh place-items-center bg-[#eef2eb] p-4 sm:p-8;
+  }
+  .login-card {
+    @apply grid w-full max-w-md overflow-hidden rounded-2xl border border-[#d8e2d8] bg-white shadow-[0_20px_70px_-40px_rgba(25,59,41,.4)] lg:min-h-[570px] lg:max-w-[990px] lg:grid-cols-2;
+  }
+  .login-identity {
+    @apply relative flex flex-col justify-between overflow-hidden bg-[var(--brand-forest)] p-6 text-white sm:px-10 lg:p-10;
+  }
+  .login-identity::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-radial-gradient(ellipse at 115% 10%, transparent 0 25px, rgb(183 217 180 / .09) 26px 27px, transparent 28px 45px);
+  }
+  .login-field {
+    @apply min-h-12 w-full rounded-lg border border-[#bfcfc4] bg-white pr-4 pl-11 text-sm placeholder:text-slate-500;
+  }
+  .login-field-icon {
+    @apply pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-500;
+  }
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid #478b71;
+  outline-offset: 2px;
+}
+button:enabled, select {
+  cursor: pointer;
+}
+#konten th {
+  background-color: #f0f4ef;
+  color: #496052;
+  font-weight: 650;
+}
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    font-size: 1rem;
+  }
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
