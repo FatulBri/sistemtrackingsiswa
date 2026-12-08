@@ -6,12 +6,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/components/toast-provider";
 import StudentFormDialog from "./student-form-dialog";
 
-type Student = { id: string; fullName: string; phone?: string; gender: string; previousSchool?: string; nisn?: string | null };
+type Student = { id: string; fullName: string; phone?: string; gender: string; previousSchool?: string; diplomaNumber?: string | null; nisn?: string | null };
 type AcademicYear = { id: string; name: string };
 type ImportStudent = {
   fullName: string;
   gender: "LAKI_LAKI" | "PEREMPUAN";
   studentNumber?: string;
+  diplomaNumber?: string;
   nisn?: string;
   nik?: string;
   noKK?: string;
@@ -51,6 +52,7 @@ const headerAliases: Record<string, string[]> = {
   fullName: ["namalengkap", "nama", "fullname", "name"],
   gender: ["jeniskelamin", "jk", "gender", "sex"],
   studentNumber: ["nis", "nisinternal", "nomorinduk", "nomorsiswa", "studentnumber"],
+  diplomaNumber: ["nomor ijazah", "no ijazah", "nomorijazah", "noijazah"],
   nisn: ["nisn"],
   nik: ["nik", "nomorindukkependudukan"],
   noKK: ["nokk", "nomorkk", "kartukeluarga"],
@@ -251,7 +253,7 @@ export default function StudentsPage() {
       studentsSheet.addRow(["PKBM BINTANG Benteng Ilmu Nusantara Tangerang"]);
       studentsSheet.addRow(["Workbook persiapan input manual — bukan format impor resmi Dapodik. Verifikasi data dengan dokumen sumber."]);
       const studentColumns = [
-        ["NIS Internal", "studentNumber", 16], ["NISN", "nisn", 16], ["NIK", "nik", 20], ["Nomor KK", "noKK", 20],
+        ["NIS Internal", "studentNumber", 16], ["Nomor Ijazah", "diplomaNumber", 24], ["NISN", "nisn", 16], ["NIK", "nik", 20], ["Nomor KK", "noKK", 20],
         ["Nama Lengkap", "fullName", 30], ["Jenis Kelamin", "gender", 16], ["Tempat Lahir", "birthPlace", 20],
         ["Tanggal Lahir", "birthDate", 18], ["Agama", "religion", 16], ["Kewarganegaraan", "citizenship", 18],
         ["Nomor HP", "phone", 18], ["Email", "email", 28], ["Alamat", "address", 32], ["RT/RW", "rtRw", 14],
@@ -285,7 +287,7 @@ export default function StudentsPage() {
       guardiansSheet.addRow(["PKBM BINTANG Benteng Ilmu Nusantara Tangerang"]);
       guardiansSheet.addRow(["Data orang tua/wali untuk persiapan input manual."]);
       const guardianColumns = [
-        ["NISN", "nisn", 16], ["Nama Peserta Didik", "fullName", 30],
+        ["Nomor Ijazah", "diplomaNumber", 24], ["NISN", "nisn", 16], ["Nama Peserta Didik", "fullName", 30],
         ["Nama Ayah", "fatherName", 28], ["NIK Ayah", "fatherNik", 20], ["Tahun Lahir Ayah", "fatherBirthYear", 18],
         ["Pendidikan Ayah", "fatherEducation", 18], ["Pekerjaan Ayah", "fatherOccupation", 22], ["Penghasilan Ayah", "fatherIncome", 22], ["HP Ayah", "fatherPhone", 18],
         ["Nama Ibu", "motherName", 28], ["NIK Ibu", "motherNik", 20], ["Tahun Lahir Ibu", "motherBirthYear", 18],
@@ -305,7 +307,7 @@ export default function StudentsPage() {
         const mother = getGuardian("IBU");
         const guardian = getGuardian("WALI");
         guardiansSheet.addRow({
-          nisn: student.nisn, fullName: student.fullName,
+          diplomaNumber: student.diplomaNumber, nisn: student.nisn, fullName: student.fullName,
           fatherName: father.name, fatherNik: father.nik, fatherBirthYear: father.birthYear, fatherEducation: father.education,
           fatherOccupation: father.occupation, fatherIncome: father.income, fatherPhone: father.phone,
           motherName: mother.name, motherNik: mother.nik, motherBirthYear: mother.birthYear, motherEducation: mother.education,
@@ -338,6 +340,7 @@ export default function StudentsPage() {
       { header: "Nama Lengkap", key: "fullName", width: 28 },
       { header: "Jenis Kelamin", key: "gender", width: 16 },
       { header: "NIS Internal", key: "studentNumber", width: 16 },
+      { header: "Nomor Ijazah", key: "diplomaNumber", width: 24 },
       { header: "NISN", key: "nisn", width: 16 },
       { header: "NIK", key: "nik", width: 20 },
       { header: "Nomor KK", key: "noKK", width: 20 },
@@ -387,6 +390,7 @@ export default function StudentsPage() {
       { header: "Penghasilan Wali", key: "guardianIncome", width: 22 },
       { header: "No HP Wali", key: "guardianPhone", width: 18 },
     ];
+    sheet.getColumn("diplomaNumber").numFmt = "@";
     const header = sheet.getRow(1);
     header.font = { bold: true, color: { argb: "FFFFFFFF" } };
     header.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF163B70" } };
@@ -511,6 +515,7 @@ export default function StudentsPage() {
           fullName,
           gender: normalizedGender,
           studentNumber: getOptional("studentNumber"),
+          diplomaNumber: getOptional("diplomaNumber"),
           nisn: getOptional("nisn"),
           nik: getOptional("nik"),
           noKK: getOptional("noKK"),
@@ -626,7 +631,7 @@ export default function StudentsPage() {
               {loadingStudents && <tr><td colSpan={canManageStudents || canDeleteStudents ? 5 : 4} className="px-5 py-8"><div className="space-y-4" role="status" aria-label="Memuat peserta">{[0, 1, 2].map((row) => <div key={row} className="flex animate-pulse items-center gap-3"><span className="h-9 w-9 rounded-full bg-slate-100" /><span className="h-4 flex-1 rounded bg-slate-100" /><span className="h-4 w-24 rounded bg-slate-100" /></div>)}</div></td></tr>}
               {!loadingStudents && students.map((student) => (
                 <tr key={student.id} className="text-sm text-slate-700 transition hover:bg-slate-50/70">
-                  <td className="px-5 py-4"><div className="flex items-center"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><UserRound size={17} /></span><span className="ml-3"><span className="block font-semibold">{student.fullName}</span>{student.nisn && <span className="text-xs text-slate-400">NISN: {student.nisn}</span>}</span></div></td>
+                  <td className="px-5 py-4"><div className="flex items-center"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><UserRound size={17} /></span><span className="ml-3"><span className="block font-semibold">{student.fullName}</span>{student.diplomaNumber && <span className="block text-xs text-slate-500">No. ijazah {student.diplomaNumber}</span>}{student.nisn && <span className="text-xs text-slate-400">NISN: {student.nisn}</span>}</span></div></td>
                   <td className="px-5 py-4">{student.gender === "LAKI_LAKI" ? "Laki-laki" : "Perempuan"}</td>
                   <td className="px-5 py-4">{student.phone || "-"}</td>
                   <td className="px-5 py-4">{student.previousSchool || "-"}</td>
@@ -657,6 +662,7 @@ export default function StudentsPage() {
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#087c68]"><UserRound size={18} /></span>
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-sm font-bold text-slate-900">{student.fullName}</h3>
+                  {student.diplomaNumber && <p className="text-xs text-slate-500">No. ijazah {student.diplomaNumber}</p>}
                   {student.nisn && <p className="mt-0.5 text-xs text-slate-500">NISN: {student.nisn}</p>}
                 </div>
                 <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">{student.gender === "LAKI_LAKI" ? "Laki-laki" : "Perempuan"}</span>

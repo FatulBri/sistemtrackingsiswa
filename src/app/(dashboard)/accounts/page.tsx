@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import AccountActions from "./account-actions";
 import AccountForm from "./account-form";
 
 const roleNames = { SUPER_ADMIN: "Super Admin", OPERATOR: "Operator", PIMPINAN: "Pimpinan" };
@@ -23,6 +24,7 @@ export default async function AccountsPage() {
             <li key={user.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
               <div className="min-w-0"><p className="break-words text-sm font-semibold">{user.name}</p><p className="break-all text-sm text-slate-600">{user.email}</p></div>
               <span className="rounded-md bg-[#f3f6ed] px-2 py-1 text-xs font-semibold">{roleNames[user.role]}{!user.active && " · Nonaktif"}</span>
+              <AccountActions user={user} current={user.id === session.id} />
             </li>
           ))}</ul>
         </section>

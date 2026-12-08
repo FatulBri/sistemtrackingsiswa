@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 
 const schema = z.object({
   studentNumber: z.string().optional().nullable(),
+  diplomaNumber: z.string().trim().max(120).nullish(),
   nisn: z.string().optional().nullable(),
   nik: z.string().optional().nullable(),
   noKK: z.string().optional().nullable(),

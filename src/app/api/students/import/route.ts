@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 
 const rowSchema = z.object({
   studentNumber: z.string().trim().optional(),
+  diplomaNumber: z.string().trim().max(120).nullish(),
   nisn: z.string().trim().optional(),
   nik: z.string().trim().optional(),
   noKK: z.string().trim().optional(),
@@ -161,6 +162,7 @@ export async function POST(request: Request) {
             ...studentData,
             birthDate: studentData.birthDate ?? null,
             studentNumber: studentData.studentNumber ?? null,
+            diplomaNumber: studentData.diplomaNumber || null,
             nisn: studentData.nisn ?? null,
             nik: studentData.nik ?? null,
             noKK: studentData.noKK ?? null,

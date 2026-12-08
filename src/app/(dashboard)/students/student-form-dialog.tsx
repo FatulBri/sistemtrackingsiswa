@@ -19,6 +19,7 @@ type Guardian = {
 type StudentProfile = {
   id: string;
   studentNumber?: string | null;
+  diplomaNumber?: string | null;
   nisn?: string | null;
   nik?: string | null;
   noKK?: string | null;
@@ -116,6 +117,7 @@ export default function StudentFormDialog({
     });
     const body = {
       studentNumber: value("studentNumber") || null,
+      diplomaNumber: value("diplomaNumber") || null,
       nisn: value("nisn") || null,
       nik: value("nik") || null,
       noKK: value("noKK") || null,
@@ -202,6 +204,7 @@ export default function StudentFormDialog({
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   <Field label="Nama lengkap" name="fullName" required value={profile?.fullName} />
                   <Field label="NIS internal" name="studentNumber" value={profile?.studentNumber} />
+                  <Field label="Nomor Ijazah" name="diplomaNumber" value={profile?.diplomaNumber} />
                   <Field label="NISN" name="nisn" value={profile?.nisn} />
                   <Field label="NIK peserta" name="nik" value={profile?.nik} />
                   <Field label="Nomor KK" name="noKK" value={profile?.noKK} />
