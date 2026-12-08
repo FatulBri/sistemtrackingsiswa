@@ -58,14 +58,15 @@ The Dapodik workbook is a preparation aid for manual entry, not a verified offic
 ## Deployment Vercel
 
 1. Buat database PostgreSQL pada Neon atau Supabase.
-2. Tambahkan `DATABASE_URL` dan `AUTH_SECRET` yang unik (minimal 32 byte acak) pada Environment Variables Vercel. Jangan gunakan secret lokal atau membagikannya.
-3. Build command:
+2. Untuk Supabase di Vercel, pilih **Transaction pooler** dari menu **Connect** dan gunakan URL port `6543` sebagai `DATABASE_URL`. Aplikasi membatasi pool Prisma menjadi satu koneksi per instance dan mengaktifkan `pgbouncer=true` untuk port transaction pooler. Jangan gunakan URL **Session pooler** port `5432` untuk fungsi serverless.
+3. Tambahkan `AUTH_SECRET` unik minimal 32 byte pada Environment Variables Vercel. Jangan gunakan secret lokal atau membagikannya.
+4. Gunakan build command default Vercel, `npm run build`. Sebelum deployment setelah ada migrasi baru, jalankan migrasi dari lingkungan yang punya akses ke database:
 
 ```bash
-npx prisma generate && npx prisma migrate deploy && npm run build
+npx prisma migrate deploy
 ```
 
-4. Jalankan seed produksi secara manual bila akun awal diperlukan.
+5. Jalankan seed produksi secara manual bila akun awal diperlukan.
 
 ## Keamanan
 
